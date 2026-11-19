@@ -8,6 +8,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
+import com.healthtrack.api.dto.CardioRiskRequest;
 
 import java.time.LocalDateTime;
 
@@ -28,6 +29,10 @@ public class AIAnalysis {
     private Double confidence;
     private String summary;
     private String recommendations;
+
+    /** Les 11 entrees exactes ayant produit cette analyse (pour historique,
+     *  prereplissage du formulaire et reentrainement du modele). */
+    private CardioRiskRequest input;
     
     @Builder.Default
     private ValidationStatus validationStatus = ValidationStatus.PENDING;
