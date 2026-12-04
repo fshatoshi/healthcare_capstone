@@ -25,6 +25,11 @@ export interface CardioRiskInitial {
   weight?: number;
   apHi?: number;
   apLo?: number;
+  cholesterol?: number;
+  gluc?: number;
+  smoke?: number;
+  alco?: number;
+  active?: number;
 }
 
 interface Props {
@@ -129,6 +134,11 @@ export const CardioRiskModal: React.FC<Props> = ({ visible, initial, onClose, on
     if (initial?.apHi) setApHi(String(Math.round(initial.apHi)));
     if (initial?.apLo) setApLo(String(Math.round(initial.apLo)));
     if (initial?.gender) setGender(initial.gender);
+    if (initial?.cholesterol !== undefined) setCholesterol(initial.cholesterol);
+    if (initial?.gluc !== undefined) setGluc(initial.gluc);
+    if (initial?.smoke !== undefined) setSmoke(initial.smoke);
+    if (initial?.alco !== undefined) setAlco(initial.alco);
+    if (initial?.active !== undefined) setActive(initial.active);
   }, [visible, initial]);
 
   const bmi = useMemo(() => {

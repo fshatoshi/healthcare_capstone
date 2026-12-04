@@ -45,6 +45,7 @@ public class AIAnalysisService {
                 .confidence(probability)
                 .summary(summary)
                 .recommendations(recommendations)
+                .input(request)
                 .validationStatus(AIAnalysis.ValidationStatus.PENDING)
                 .build();
 

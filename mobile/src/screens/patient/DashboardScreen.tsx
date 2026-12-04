@@ -90,17 +90,22 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
   const bpParts = latestVitals?.bloodPressure
     ? String(latestVitals.bloodPressure).split('/')
     : [];
-  const assessInitial: CardioRiskInitial = {
-    apHi: bpParts[0] ? parseInt(bpParts[0], 10) || undefined : undefined,
-    apLo: bpParts[1] ? parseInt(bpParts[1], 10) || undefined : undefined,
-    ageYears: (() => {
-      if (!dob) return undefined;
-      const d = new Date(dob);
-      if (isNaN(d.getTime())) return undefined;
-      const age = Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000));
-      return age > 0 && age < 120 ? age : undefined;
-    })(),
-  };
+  const ageFromDob = (() => {
+    if (!dob) return undefined;
+    const d = new Date(dob);
+    if (isNaN(d.getTime())) return undefined;
+    const age = Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000));
+    return age > 0 && age < 120 ? age : undefined;
+  })();
+  // Priorite a la derniere analyse (les 11 entrees memorisees) ; a defaut, on
+  // repart des dernieres constantes connues (tension, age).
+  const assessInitial: CardioRiskInitial = latestAi?.input
+    ? { ...latestAi.input }
+    : {
+        apHi: bpParts[0] ? parseInt(bpParts[0], 10) || undefined : undefined,
+        apLo: bpParts[1] ? parseInt(bpParts[1], 10) || undefined : undefined,
+        ageYears: ageFromDob,
+      };
 
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 

@@ -31,6 +31,7 @@ export interface AIResult {
   recommendations: string;
   validationStatus: string;
   generatedAt: string;
+  input?: CardioRiskPayload;   // les 11 entrees ayant produit l'analyse
 }
 
 interface AIState {
@@ -67,6 +68,7 @@ const normalize = (r: any): AIResult => ({
   recommendations: r?.recommendations ?? '',
   validationStatus: r?.validationStatus ?? 'PENDING',
   generatedAt: r?.generatedAt ?? new Date().toISOString(),
+  input: r?.input ?? undefined,
 });
 
 /** Charge l'historique des analyses IA du patient (plus recentes d'abord). */
