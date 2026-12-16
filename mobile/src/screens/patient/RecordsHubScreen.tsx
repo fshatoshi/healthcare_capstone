@@ -45,7 +45,7 @@ export const RecordsHubScreen: React.FC<RecordsHubScreenProps> = ({ navigation }
           title="Health History"
           subtitle="View and filter all your past medical data"
           icon="time-outline"
-          color={colors.secondary}
+          color={colors.green}
           onPress={() => navigation.navigate('HealthHistory')}
         />
 
@@ -71,6 +71,14 @@ export const RecordsHubScreen: React.FC<RecordsHubScreenProps> = ({ navigation }
           icon="document-text-outline"
           color={colors.gold}
           onPress={() => navigation.navigate('EHRImport')}
+        />
+
+        <HubButton
+          title="Journal d'acces"
+          subtitle="Qui a consulte votre dossier, avec verification d'integrite"
+          icon="shield-checkmark-outline"
+          color={colors.info}
+          onPress={() => navigation.navigate('AccessLog')}
         />
 
         <View style={styles.infoCard}>
