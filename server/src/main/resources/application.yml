@@ -34,15 +34,6 @@ minio:
 ai-service:
   url: ${AI_SERVICE_URL:http://ai-service:8001}
 
-# Limitation de debit par IP sur les endpoints sensibles (voir RateLimitFilter).
-ratelimit:
-  auth:
-    capacity: ${RATELIMIT_AUTH_CAPACITY:10}
-    window-seconds: ${RATELIMIT_AUTH_WINDOW:60}
-  ai:
-    capacity: ${RATELIMIT_AI_CAPACITY:20}
-    window-seconds: ${RATELIMIT_AI_WINDOW:60}
-
 server:
   port: ${PORT:8080}
   forward-headers-strategy: native
