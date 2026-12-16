@@ -9,9 +9,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -52,6 +54,18 @@ public class GlobalExceptionHandler {
         error.put("status", "error");
         error.put("message", "Access denied");
         return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
+
+    // Entrees invalides (Bean Validation sur un @Valid @RequestBody) -> 400.
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
+        String details = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getField() + " " + fe.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        Map<String, String> error = new HashMap<>();
+        error.put("status", "error");
+        error.put("message", details.isBlank() ? "Requete invalide" : details);
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
     // Filet de sécurité : on journalise le détail côté serveur, mais on ne le renvoie

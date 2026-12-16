@@ -1,5 +1,7 @@
 package com.healthtrack.api.controller;
 
+import jakarta.validation.Valid;
+
 import com.healthtrack.api.dto.AuthenticationRequest;
 import com.healthtrack.api.dto.AuthenticationResponse;
 import com.healthtrack.api.dto.RegisterRequest;
@@ -31,14 +33,14 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<AuthenticationResponse> register(
-            @RequestBody RegisterRequest request
+            @Valid @RequestBody RegisterRequest request
     ) {
         return ResponseEntity.ok(service.register(request));
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthenticationResponse> authenticate(
-            @RequestBody AuthenticationRequest request
+            @Valid @RequestBody AuthenticationRequest request
     ) {
         return ResponseEntity.ok(service.authenticate(request));
     }

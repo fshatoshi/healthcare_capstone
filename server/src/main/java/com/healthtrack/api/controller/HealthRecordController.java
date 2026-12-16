@@ -1,5 +1,7 @@
 package com.healthtrack.api.controller;
 
+import jakarta.validation.Valid;
+
 import com.healthtrack.api.entity.HealthRecord;
 import com.healthtrack.api.entity.User;
 import com.healthtrack.api.service.HealthRecordService;
@@ -19,7 +21,7 @@ public class HealthRecordController {
 
     @PostMapping
     public ResponseEntity<HealthRecord> createRecord(
-            @RequestBody HealthRecord record,
+            @Valid @RequestBody HealthRecord record,
             @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(service.saveRecord(record, user));
     }
