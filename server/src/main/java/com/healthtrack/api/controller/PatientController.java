@@ -39,7 +39,7 @@ public class PatientController {
     @PostMapping("/records")
     public ResponseEntity<HealthRecord> addRecord(
             @AuthenticationPrincipal User user,
-            @RequestBody HealthRecord record
+            @Valid @RequestBody HealthRecord record
     ) {
         return ResponseEntity.ok(healthRecordService.saveRecord(record, user));
     }

@@ -1,5 +1,7 @@
 package com.healthtrack.api.controller;
 
+import jakarta.validation.Valid;
+
 import com.healthtrack.api.dto.ChatMessageRequest;
 import com.healthtrack.api.dto.ChatMessageResponse;
 import com.healthtrack.api.entity.ChatMessage;
@@ -41,7 +43,7 @@ public class ChatController {
     @PostMapping("/patient/messages/text")
     public ResponseEntity<ChatMessageResponse> sendPatientTextMessage(
             @AuthenticationPrincipal User user,
-            @RequestBody ChatMessageRequest request
+            @Valid @RequestBody ChatMessageRequest request
     ) {
         ChatMessage message = chatService.sendPatientTextMessage(user, request.getContent());
         return ResponseEntity.ok(toResponse(message));
@@ -74,7 +76,7 @@ public class ChatController {
     public ResponseEntity<ChatMessageResponse> sendDoctorTextMessage(
             @AuthenticationPrincipal User doctor,
             @PathVariable String patientId,
-            @RequestBody ChatMessageRequest request
+            @Valid @RequestBody ChatMessageRequest request
     ) {
         ChatMessage message = chatService.sendDoctorTextMessage(doctor, patientId, request.getContent());
         return ResponseEntity.ok(toResponse(message));
