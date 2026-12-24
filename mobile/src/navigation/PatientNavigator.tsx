@@ -12,6 +12,7 @@ import { HealthServiceLocatorScreen } from '../screens/patient/HealthServiceLoca
 import { ProfileScreen } from '../screens/patient/ProfileScreen';
 import { CustomTabBar } from '../components/common/CustomTabBar';
 import { RecordsHubScreen } from '../screens/patient/RecordsHubScreen';
+import { AccessLogScreen } from '../screens/patient/AccessLogScreen';
  
 const Tab = createBottomTabNavigator();
 const RecordsStack = createStackNavigator();
@@ -24,6 +25,7 @@ const RecordsNavigator = () => (
     <RecordsStack.Screen name="ManualEntry" component={ManualEntryScreen} />
     <RecordsStack.Screen name="DocumentUpload" component={DocumentUploadScreen} />
     <RecordsStack.Screen name="EHRImport" component={EHRImportScreen} />
+    <RecordsStack.Screen name="AccessLog" component={AccessLogScreen} />
   </RecordsStack.Navigator>
 );
 
