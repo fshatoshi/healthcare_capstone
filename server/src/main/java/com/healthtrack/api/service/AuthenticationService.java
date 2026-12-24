@@ -1,5 +1,7 @@
 package com.healthtrack.api.service;
 
+import com.healthtrack.api.audit.AuditContext;
+import com.healthtrack.api.audit.AuditCrypto;
 import com.healthtrack.api.dto.AuthenticationRequest;
 import com.healthtrack.api.dto.AuthenticationResponse;
 import com.healthtrack.api.dto.RegisterRequest;
@@ -12,6 +14,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Locale;
+
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
@@ -20,6 +24,7 @@ public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final AuditCrypto auditCrypto;
 
     public AuthenticationResponse register(RegisterRequest request) {
         var user = User.builder()
@@ -35,6 +40,7 @@ public class AuthenticationService {
                 .language(request.getLanguage() != null ? request.getLanguage() : "fr")
                 .build();
         repository.save(user);
+        AuditContext.actor(user.getId(), user.getRole().name());
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
@@ -49,6 +55,10 @@ public class AuthenticationService {
     }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        // Empreinte du compte visé : on voit les essais répétés sur un même compte
+        // sans écrire l'adresse e-mail dans le journal.
+        AuditContext.detail("account", auditCrypto.fingerprint("account",
+                request.getEmail().toLowerCase(Locale.ROOT)).substring(0, 16));
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
@@ -57,6 +67,7 @@ public class AuthenticationService {
         );
         var user = repository.findByEmail(request.getEmail())
                 .orElseThrow();
+        AuditContext.actor(user.getId(), user.getRole().name());
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)

@@ -34,6 +34,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
     private final ObjectMapper mapper = new ObjectMapper();
+    private final ClientIpResolver ipResolver;
+
+    public RateLimitFilter(ClientIpResolver ipResolver) {
+        this.ipResolver = ipResolver;
+    }
 
     @Value("${ratelimit.auth.capacity:10}")
     private int authCapacity;
@@ -63,7 +68,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
-        String key = group.name() + "|" + clientIp(request);
+        String key = group.name() + "|" + ipResolver.resolve(request);
         if (!allow(key, group)) {
             reject(response, group);
             return;
@@ -99,14 +104,5 @@ public class RateLimitFilter extends OncePerRequestFilter {
         mapper.writeValue(response.getWriter(), Map.of(
                 "status", "error",
                 "message", "Trop de requetes. Reessayez dans un instant."));
-    }
-
-    /** IP client : X-Forwarded-For en priorite (derriere un reverse proxy), sinon l'adresse distante. */
-    private String clientIp(HttpServletRequest request) {
-        String xff = request.getHeader("X-Forwarded-For");
-        if (xff != null && !xff.isBlank()) {
-            return xff.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

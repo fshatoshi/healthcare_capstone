@@ -1,5 +1,6 @@
 package com.healthtrack.api.exception;
 
+import com.healthtrack.api.audit.AuditContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -83,6 +84,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneralException(Exception ex) {
         log.error("Unhandled exception", ex);
+        // Type seulement : le message d'une exception peut contenir des données.
+        AuditContext.detail("exception", ex.getClass().getSimpleName());
         Map<String, String> error = new HashMap<>();
         error.put("status", "error");
         error.put("message", "An unexpected error occurred");

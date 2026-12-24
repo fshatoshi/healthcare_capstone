@@ -45,13 +45,27 @@ ratelimit:
 
 server:
   port: ${PORT:8080}
-  forward-headers-strategy: native
+  # "none" : X-Forwarded-For n'est lu que par ClientIpResolver, et seulement depuis
+  # un proxy de confiance. Sinon un client pourrait choisir son adresse IP.
+  forward-headers-strategy: none
 
 jwt:
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION:86400000}
 
+security:
+  # IP des reverse proxies de confiance, séparées par des virgules (vide = aucun).
+  trusted-proxies: ${TRUSTED_PROXIES:}
+
+# Journal global (activité, sécurité, opérationnel).
+audit:
+  hmac-secret: ${AUDIT_HMAC_SECRET:}
+  operational-retention-days: ${AUDIT_OPERATIONAL_RETENTION_DAYS:30}
+  slow-request-ms: ${AUDIT_SLOW_REQUEST_MS:2000}
+
 logging:
+  pattern:
+    level: "%5p [req:%X{requestId:-}]"
   level:
     org.springframework.web: ${LOG_LEVEL_WEB:INFO}
     org.springframework.security: ${LOG_LEVEL_SECURITY:INFO}

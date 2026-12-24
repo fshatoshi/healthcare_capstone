@@ -1,5 +1,6 @@
 package com.healthtrack.api.service;
 
+import com.healthtrack.api.audit.AiDecisionAuditor;
 import com.healthtrack.api.dto.CardioRiskRequest;
 import com.healthtrack.api.entity.AIAnalysis;
 import com.healthtrack.api.entity.AccessLogEntry;
@@ -19,6 +20,7 @@ public class AIAnalysisService {
     private final AIAnalysisRepository repository;
     private final AiServiceClient aiServiceClient;
     private final AccessLogService accessLogService;
+    private final AiDecisionAuditor aiDecisionAuditor;
 
     /**
      * Évalue le risque cardiovasculaire d'un patient via le modèle ML (service IA),
@@ -26,7 +28,10 @@ public class AIAnalysisService {
      */
     @SuppressWarnings("unchecked")
     public AIAnalysis assessCardioRisk(User patient, CardioRiskRequest request) {
+        long start = System.nanoTime();
         Map<String, Object> prediction = aiServiceClient.predictCardioRisk(request);
+        long durationMs = (System.nanoTime() - start) / 1_000_000;
+        boolean fallback = Boolean.TRUE.equals(prediction.get(AiServiceClient.FALLBACK_KEY));
 
         String aiRisk = String.valueOf(prediction.getOrDefault("risk_level", "STABLE"));
         double probability = toDouble(prediction.get("probability"));
@@ -53,7 +58,10 @@ public class AIAnalysisService {
 
         // Journal d'accès infalsifiable : l'IA a traité les données du patient.
         accessLogService.record(patient.getId(), "system-ai", "SYSTEM",
-                AccessLogEntry.AccessAction.AI_ANALYSIS, "cardio risk=" + aiRisk);
+                AccessLogEntry.AccessAction.AI_ANALYSIS, fallback ? "service IA indisponible (analyse de repli)" : "cardio risk=" + aiRisk);
+
+        // Journal global : quel modèle exact a produit cette décision.
+        aiDecisionAuditor.record(saved, patient.getId(), prediction, fallback, durationMs);
 
         return saved;
     }

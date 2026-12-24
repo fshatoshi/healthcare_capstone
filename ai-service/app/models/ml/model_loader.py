@@ -1,4 +1,5 @@
 """Chargement paresseux du modèle de risque cardiovasculaire (singleton)."""
+import hashlib
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -22,6 +23,12 @@ def get_model():
             f"Lancer d'abord 'python train_cardio.py'."
         )
     return joblib.load(MODEL_PATH)
+
+
+@lru_cache(maxsize=1)
+def model_sha256() -> str:
+    """Empreinte du fichier modèle : identifie la version exacte qui a décidé."""
+    return hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()
 
 
 def model_ready() -> bool:
