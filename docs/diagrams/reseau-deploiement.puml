@@ -1,0 +1,37 @@
+@startuml reseau-deploiement
+title CardioGuard AI - Réseau et déploiement (docker-compose, état actuel)
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #555555
+
+node "Téléphone (Expo)\nmême Wi-Fi que le PC" as phone
+
+node "PC hôte (Docker Desktop)" as host {
+  [Navigateur / outils locaux] as local
+
+  frame "Réseau Docker interne (compose)" as net {
+    [healthtrack-backend\nSpring Boot :8080] as backend #FDE8E8
+    [healthtrack-ai\nFastAPI :8001 (profil ai)] as ai #FFF4E6
+    database "healthtrack-minio\nS3 :9000, console :9001" as minio #FFF4E6
+    database "healthtrack-mongo\n:27017" as mongo #EAFAF1
+    database "healthtrack-redis\n:6379" as redis #EAFAF1
+  }
+}
+
+phone --> backend : HTTP en clair\n0.0.0.0:BACKEND_PORT\n(8080 par défaut)
+local --> ai : 127.0.0.1:8001
+local --> minio : 127.0.0.1:9001 (console)
+backend --> ai : HTTP ai-service:8001
+backend --> minio : S3 minio:9000
+backend --> mongo : mongodb:27017
+backend --> redis : redis:6379 (configuré)
+
+legend bottom
+  <back:#FDE8E8> Rouge </back> : exposé sur le réseau local (Wi-Fi)
+  <back:#FFF4E6> Orange </back> : publié sur 127.0.0.1 seulement
+  <back:#EAFAF1> Vert </back> : aucun port publié
+  Cible #21 : un reverse proxy TLS (443) devant le backend.
+  infra/nginx/nginx.conf existe mais n'est pas encore dans docker-compose.
+endlegend
+@enduml

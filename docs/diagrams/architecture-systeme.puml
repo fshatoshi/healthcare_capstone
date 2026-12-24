@@ -1,0 +1,49 @@
+@startuml architecture-systeme
+title CardioGuard AI - Architecture système
+left to right direction
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #555555
+
+actor "Patient" as patient
+actor "Médecin" as doctor
+actor "Admin" as admin
+
+package "Mobile (React Native / Expo)" #E8F1FF {
+  [Écrans + Redux Toolkit] as mobile
+}
+
+package "Backend (Spring Boot 3 / Java 21)" #EAFAF1 {
+  [Sécurité\nrate limiting, JWT + rôles, 401 / 403] as sec
+  [Logique métier\ndossiers, messagerie, documents] as biz
+  [Orchestration IA\nAIAnalysisService] as orch
+  [Journal d'accès\nchaîne SHA-256 (falsification détectable)] as log
+  [Détection d'anomalies\nUEBA phase 1] as ueba
+}
+
+package "Microservice IA (FastAPI / Python)" #F3E8FF {
+  [Gradient Boosting (.joblib)\nPOST /analyze/predict] as model
+}
+
+database "MongoDB\ndonnées, analyses, access_log" as mongo
+database "MinIO\ndocuments" as minio
+database "Redis\n(déployé, pas encore utilisé)" as redis #EEEEEE
+
+patient --> mobile
+doctor --> mobile
+admin --> mobile
+mobile --> sec : 1. requête + JWT
+sec --> biz
+sec --> orch : 2. POST /ai/cardio-risk
+orch --> model : 3. profil (11 champs)
+model --> orch : 4. probabilité + niveau
+orch --> mongo : 5. enregistre l'analyse
+orch ..> log : 6. AI_ANALYSIS
+biz ..> log : READ_RECORDS, READ_MESSAGES,\nASSIGN_DOCTOR
+biz --> mongo
+biz --> minio
+biz ..> redis : configuré
+log --> mongo
+ueba --> mongo : lit access_log
+@enduml
