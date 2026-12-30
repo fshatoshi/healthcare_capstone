@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { colors, typography } from '../../theme';
 import { GreenCard } from '../../components/common/GreenCard';
 import { SectionHeader } from '../../components/common/SectionHeader';
@@ -22,53 +21,23 @@ export const AdminSettingsScreen: React.FC<AdminSettingsScreenProps> = () => {
       <StatusBar barStyle="light-content" backgroundColor={colors.bgPrimary} />
 
       <View style={styles.header}>
-        <Text style={styles.title}>Settings</Text>
+        <Text style={styles.title}>Compte</Text>
       </View>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <SectionHeader title="Admin Account" />
+        <SectionHeader title="Compte admin" />
         <GreenCard>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Name</Text>
+            <Text style={styles.infoLabel}>Nom</Text>
             <Text style={styles.infoValue}>{firstName} {lastName}</Text>
           </View>
           <View style={[styles.infoRow, styles.border]}>
-            <Text style={styles.infoLabel}>Role</Text>
+            <Text style={styles.infoLabel}>Rôle</Text>
             <Text style={[styles.infoValue, { color: colors.gold }]}>ADMIN</Text>
-          </View>
-          <View style={[styles.infoRow, styles.border]}>
-            <Text style={styles.infoLabel}>Email</Text>
-            <Text style={styles.infoValue}>admin@healthtrack.ma</Text>
-          </View>
-        </GreenCard>
-
-        <SectionHeader title="Platform" style={{ marginTop: 24 }} />
-        <GreenCard>
-          {['Backup & Recovery', 'Data Retention Policy', 'Audit Logs', 'API Keys', 'Security Settings'].map((item, i) => (
-            <TouchableOpacity key={i} style={[styles.settingRow, i > 0 && styles.border]}>
-              <Text style={styles.settingText}>{item}</Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-            </TouchableOpacity>
-          ))}
-        </GreenCard>
-
-        <SectionHeader title="System" style={{ marginTop: 24 }} />
-        <GreenCard>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>App Version</Text>
-            <Text style={styles.infoValue}>2.0.0 (Build 47)</Text>
-          </View>
-          <View style={[styles.infoRow, styles.border]}>
-            <Text style={styles.infoLabel}>API Environment</Text>
-            <Text style={[styles.infoValue, { color: colors.success }]}>Production</Text>
-          </View>
-          <View style={[styles.infoRow, styles.border]}>
-            <Text style={styles.infoLabel}>Last Backup</Text>
-            <Text style={styles.infoValue}>2025-04-22 02:00 UTC</Text>
           </View>
         </GreenCard>
 
         <GoldButton
-          title="Sign Out"
+          title="Se déconnecter"
           onPress={() => dispatch(logout())}
           style={{ marginTop: 32, backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.danger }}
         />
@@ -89,6 +58,4 @@ const styles = StyleSheet.create({
   border: { borderTopWidth: 1, borderTopColor: '#1A9B6C1A' },
   infoLabel: { ...typography.bodySmall, color: colors.textMuted },
   infoValue: { ...typography.body, color: colors.textPrimary, fontFamily: 'Inter_500Medium', fontSize: 13 },
-  settingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 },
-  settingText: { ...typography.body, color: colors.textPrimary },
 });

@@ -22,12 +22,12 @@ const PatientNavigator = () => (
 
 const TAB_ROUTES = [
   { key: 'Patients', name: 'Patients', icon: 'people-outline' as const, iconFocused: 'people' as const, label: 'Patients' },
-  { key: 'Alerts', name: 'Alerts', icon: 'notifications-outline' as const, iconFocused: 'notifications' as const, label: 'Alerts' },
   { key: 'Profile', name: 'Profile', icon: 'person-outline' as const, iconFocused: 'person' as const, label: 'Profile' },
   { key: 'Settings', name: 'Settings', icon: 'settings-outline' as const, iconFocused: 'settings' as const, label: 'Settings' },
 ];
 
-// Placeholder for Alerts and Settings tabs (reusing screens for demo)
+// Pas d'onglet Alertes : DoctorHomeScreen dépend de données fictives supprimées.
+// Settings réutilise l'écran de profil.
 export const DoctorNavigator = () => {
   return (
     <Tab.Navigator
@@ -35,7 +35,6 @@ export const DoctorNavigator = () => {
       tabBar={(props) => <CustomTabBar {...props} tabRoutes={TAB_ROUTES} />}
     >
       <Tab.Screen name="Patients" component={PatientNavigator} />
-      <Tab.Screen name="Alerts" component={DoctorHomeScreen} />
       <Tab.Screen name="Profile" component={DoctorProfileScreen} />
       <Tab.Screen name="Settings" component={DoctorProfileScreen} />
     </Tab.Navigator>
