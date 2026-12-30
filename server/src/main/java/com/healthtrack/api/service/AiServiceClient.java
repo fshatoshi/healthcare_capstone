@@ -1,10 +1,16 @@
 package com.healthtrack.api.service;
 
 import com.healthtrack.api.dto.CardioRiskRequest;
+import com.healthtrack.api.audit.OperationalLog;
+import com.healthtrack.api.audit.OperationalLogService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -21,7 +27,10 @@ import java.util.Map;
 public class AiServiceClient {
 
     private static final Logger log = LoggerFactory.getLogger(AiServiceClient.class);
-    private final RestTemplate restTemplate = new RestTemplate();
+    public static final String FALLBACK_KEY = "_fallback";
+
+    private final RestTemplate restTemplate = restTemplate();
+    private final OperationalLogService operationalLog;
 
     @Value("${ai-service.url}")
     private String aiServiceUrl;
@@ -44,12 +53,22 @@ public class AiServiceClient {
         body.put("active", r.getActive());
 
         try {
-            return restTemplate.postForObject(url, body, Map.class);
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("X-Request-ID", MDC.get("requestId"));
+            Map<String, Object> prediction =
+                    restTemplate.postForObject(url, new HttpEntity<>(body, headers), Map.class);
+            if (prediction == null) {
+                throw new IllegalStateException("réponse vide");
+            }
+            return prediction;
         } catch (Exception e) {
             // Repli si le service IA est indisponible : on ne bloque pas l'appli,
             // et on marque clairement le résultat comme dégradé.
             log.warn("AI service unavailable at {} : {}", url, e.getMessage());
+            operationalLog.record(OperationalLog.Level.ERROR, "ai-service", "PREDICTION_FAILED",
+                    e.getClass().getSimpleName(), null);
             Map<String, Object> fallback = new HashMap<>();
+            fallback.put(FALLBACK_KEY, true);
             fallback.put("risk_level", "STABLE");
             fallback.put("probability", 0.0);
             fallback.put("model_name", "fallback");
@@ -57,5 +76,13 @@ public class AiServiceClient {
             fallback.put("disclaimer", "Service IA indisponible : analyse de repli.");
             return fallback;
         }
+    }
+
+    /** Sans délai maximal, un service IA bloqué bloquerait aussi le patient. */
+    private static RestTemplate restTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(3_000);
+        factory.setReadTimeout(15_000);
+        return new RestTemplate(factory);
     }
 }

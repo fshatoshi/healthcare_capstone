@@ -2,7 +2,7 @@
 import pandas as pd
 from fastapi import APIRouter, HTTPException
 
-from app.models.ml.model_loader import get_model, model_ready, ModelNotLoadedError
+from app.models.ml.model_loader import get_model, model_ready, model_sha256, ModelNotLoadedError
 from app.models.schemas.analysis_schema import PredictRequest, PredictResponse, RiskLevel
 
 router = APIRouter()
@@ -16,6 +16,7 @@ _DISCLAIMER = (
 # (AMBER) plutôt que manquer un patient à risque. Ajustables par un médecin/admin.
 _THRESHOLD_RED = 0.70
 _THRESHOLD_AMBER = 0.45
+_THRESHOLDS = {"amber": _THRESHOLD_AMBER, "red": _THRESHOLD_RED}
 
 
 def _explain(req: PredictRequest) -> list[str]:
@@ -72,6 +73,8 @@ def predict(req: PredictRequest) -> PredictResponse:
         risk_level=level,
         probability=round(proba, 4),
         model_name=bundle.get("model_name", "unknown"),
+        model_sha256=model_sha256(),
+        thresholds=_THRESHOLDS,
         top_factors=_explain(req),
         disclaimer=_DISCLAIMER,
     )
@@ -86,5 +89,6 @@ def model_info():
         "model_name": bundle.get("model_name"),
         "features": bundle.get("features"),
         "dataset": bundle.get("dataset"),
-        "thresholds": {"amber": _THRESHOLD_AMBER, "red": _THRESHOLD_RED},
+        "model_sha256": model_sha256(),
+        "thresholds": _THRESHOLDS,
     }

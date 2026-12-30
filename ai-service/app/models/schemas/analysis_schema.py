@@ -28,5 +28,7 @@ class PredictResponse(BaseModel):
     risk_level: RiskLevel
     probability: float = Field(..., description="Probabilité estimée de maladie cardiovasculaire (0-1)")
     model_name: str
+    model_sha256: str = Field(..., description="Empreinte du modèle ayant produit la décision")
+    thresholds: dict[str, float] = Field(..., description="Seuils appliqués (amber, red)")
     top_factors: list[str] = Field(default_factory=list, description="Facteurs aggravants détectés")
     disclaimer: str
